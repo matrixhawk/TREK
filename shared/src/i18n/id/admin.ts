@@ -139,6 +139,8 @@ const admin: TranslationStrings = {
   'admin.weatherKeyHint': 'Untuk data cuaca. Gratis di openweathermap.org',
   'admin.unsplashKey': 'Kunci API Unsplash',
   'admin.unsplashKeyHint': 'Untuk pencarian gambar. Gratis di unsplash.com/developers',
+  'admin.amapKey': 'AMap API Key',
+  'admin.amapKeyHint': 'Pencarian tempat di Tiongkok daratan. Kunci gratis di console.amap.com',
   'admin.validateKey': 'Uji',
   'admin.keyValid': 'Terhubung',
   'admin.keyInvalid': 'Tidak valid',

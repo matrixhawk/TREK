@@ -138,6 +138,8 @@ const admin: TranslationStrings = {
   'admin.weatherKeyHint': 'For weather data. Free at openweathermap.org',
   'admin.unsplashKey': 'Unsplash API Key',
   'admin.unsplashKeyHint': 'For image search. Free at unsplash.com/developers',
+  'admin.amapKey': 'AMap API Key',
+  'admin.amapKeyHint': 'Place search in mainland China. Free Web Service key at console.amap.com',
   'admin.validateKey': 'Test',
   'admin.keyValid': 'Connected',
   'admin.keyInvalid': 'Invalid',

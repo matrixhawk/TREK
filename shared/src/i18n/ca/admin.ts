@@ -371,6 +371,8 @@ const admin: TranslationStrings = {
   'admin.defaultSettings.mapboxQuality': "Mode d'alta qualitat",
   'admin.unsplashKey': "Clau API d'Unsplash",
   'admin.unsplashKeyHint': "Per a la cerca d'imatges. Gratuït a unsplash.com/developers",
+  'admin.amapKey': 'AMap API Key',
+  'admin.amapKeyHint': 'Cerca de llocs a la Xina continental. Clau gratuïta a console.amap.com',
   'admin.tabs.plugins': 'Connectors',
   'admin.plugins.rescan': 'Torna a escanejar',
   'admin.plugins.rescanned': "S'ha tornat a escanejar la carpeta de connectors",

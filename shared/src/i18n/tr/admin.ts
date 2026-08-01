@@ -140,6 +140,8 @@ const admin: TranslationStrings = {
   'admin.weatherKeyHint': "Hava durumu verileri için. openweathermap.org'da ücretsiz",
   'admin.unsplashKey': 'Unsplash API Anahtarı',
   'admin.unsplashKeyHint': "Görsel araması için. unsplash.com/developers'da ücretsiz",
+  'admin.amapKey': 'AMap API Key',
+  'admin.amapKeyHint': 'Çin anakarasında yer arama. console.amap.com üzerinden ücretsiz anahtar',
   'admin.validateKey': 'Test et',
   'admin.keyValid': 'Bağlı',
   'admin.keyInvalid': 'Geçersiz',

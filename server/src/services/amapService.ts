@@ -1,10 +1,11 @@
 /**
  * AMap (高德) Web Service provider for mainland-China place search.
  *
- * Enabled by setting the `AMAP_API_KEY` env var (a Web 服务 key from
- * console.amap.com) — instance-wide like UNSPLASH_ACCESS_KEY, no DB column and
- * no admin UI. Every call is server-side, so the key never reaches the browser
- * and no CSP change is needed.
+ * Enabled by configuring a Web 服务 key from console.amap.com — either the
+ * `AMAP_API_KEY` env var (instance-wide, wins like UNSPLASH_ACCESS_KEY) or the
+ * encrypted per-user `amap_api_key` column edited in the admin panel's API
+ * Keys section. Every call is server-side, so the key never reaches the
+ * browser and no CSP change is needed.
  *
  * Nominatim's mainland-China POI data is effectively unusable for Chinese
  * queries and Google is unreachable from servers inside China, so when the key
@@ -17,6 +18,8 @@
  * coordinate. AMap place ids travel through the details flow as `amap:<id>`,
  * mirroring the `<osmType>:<osmId>` convention.
  */
+import { db } from '../db/database';
+import { decrypt_api_key } from './apiKeyCrypto';
 
 // ── GCJ-02 ↔ WGS-84 ──────────────────────────────────────────────────────────
 // ponytail: duplicated from client/src/utils/gcj02.ts — a frozen public-domain
@@ -76,8 +79,31 @@ export function gcj2wgs(lat: number, lng: number): [number, number] {
 
 export const AMAP_ID_PREFIX = 'amap:';
 
-export function amapKeyConfigured(): boolean {
-  return Boolean(process.env.AMAP_API_KEY);
+/**
+ * Key resolution mirrors getMapsKey plus the env var: AMAP_API_KEY wins
+ * (instance-wide, matches the Unsplash precedent), then the caller's own key,
+ * then any admin's key. Callers without a user context (reverse geocoding)
+ * simply skip the per-user step.
+ */
+export function getAmapKey(userId?: number): string | null {
+  if (process.env.AMAP_API_KEY) return process.env.AMAP_API_KEY;
+  if (userId !== undefined) {
+    const user = db.prepare('SELECT amap_api_key FROM users WHERE id = ?').get(userId) as
+      | { amap_api_key: string | null }
+      | undefined;
+    const userKey = decrypt_api_key(user?.amap_api_key);
+    if (userKey) return userKey;
+  }
+  const admin = db
+    .prepare(
+      "SELECT amap_api_key FROM users WHERE role = 'admin' AND amap_api_key IS NOT NULL AND amap_api_key != '' LIMIT 1",
+    )
+    .get() as { amap_api_key: string } | undefined;
+  return decrypt_api_key(admin?.amap_api_key) || null;
+}
+
+export function amapKeyConfigured(userId?: number): boolean {
+  return Boolean(getAmapKey(userId));
 }
 
 const CJK_RE = /[㐀-鿿]/;
@@ -121,8 +147,12 @@ function fullAddress(poi: AmapPoi): string {
   return parts.filter((p, i) => p && parts.indexOf(p) === i).join('');
 }
 
-async function amapFetch(path: string, params: Record<string, string>): Promise<Record<string, unknown>> {
-  const key = process.env.AMAP_API_KEY;
+async function amapFetch(
+  path: string,
+  params: Record<string, string>,
+  userId?: number,
+): Promise<Record<string, unknown>> {
+  const key = getAmapKey(userId);
   if (!key) throw Object.assign(new Error('AMap API key not configured'), { status: 400 });
   const qs = new URLSearchParams({ ...params, key, output: 'json' });
   const response = await fetch(`https://restapi.amap.com/${path}?${qs}`, {
@@ -160,13 +190,14 @@ function toPlace(poi: AmapPoi) {
 export async function searchAmap(
   query: string,
   locationBias?: { lat: number; lng: number },
+  userId?: number,
 ): Promise<{ places: Record<string, unknown>[]; source: string }> {
   const params: Record<string, string> = { keywords: query, offset: '10', page: '1', extensions: 'all' };
   if (locationBias && inChinaBbox(locationBias.lat, locationBias.lng)) {
     const [glat, glng] = wgs2gcj(locationBias.lat, locationBias.lng);
     params.location = `${glng.toFixed(6)},${glat.toFixed(6)}`;
   }
-  const data = await amapFetch('v3/place/text', params);
+  const data = await amapFetch('v3/place/text', params, userId);
   const pois = Array.isArray(data.pois) ? (data.pois as AmapPoi[]) : [];
   return { places: pois.map(toPlace), source: 'amap' };
 }
@@ -174,13 +205,14 @@ export async function searchAmap(
 export async function autocompleteAmap(
   input: string,
   locationBias?: { lat: number; lng: number },
+  userId?: number,
 ): Promise<{ suggestions: { placeId: string; mainText: string; secondaryText: string }[]; source: string }> {
   const params: Record<string, string> = { keywords: input, datatype: 'poi' };
   if (locationBias && inChinaBbox(locationBias.lat, locationBias.lng)) {
     const [glat, glng] = wgs2gcj(locationBias.lat, locationBias.lng);
     params.location = `${glng.toFixed(6)},${glat.toFixed(6)}`;
   }
-  const data = await amapFetch('v3/assistant/inputtips', params);
+  const data = await amapFetch('v3/assistant/inputtips', params, userId);
   const tips = Array.isArray(data.tips) ? (data.tips as AmapPoi[]) : [];
   const suggestions = tips
     .filter((t) => str(t.id) && parseLocation(t.location))
@@ -193,9 +225,9 @@ export async function autocompleteAmap(
   return { suggestions, source: 'amap' };
 }
 
-export async function amapPlaceDetails(placeId: string): Promise<{ place: Record<string, unknown> }> {
+export async function amapPlaceDetails(placeId: string, userId?: number): Promise<{ place: Record<string, unknown> }> {
   const id = placeId.slice(AMAP_ID_PREFIX.length);
-  const data = await amapFetch('v3/place/detail', { id, extensions: 'all' });
+  const data = await amapFetch('v3/place/detail', { id, extensions: 'all' }, userId);
   const poi = (Array.isArray(data.pois) ? (data.pois as AmapPoi[]) : [])[0];
   if (!poi) throw Object.assign(new Error('AMap place not found'), { status: 404 });
   return {

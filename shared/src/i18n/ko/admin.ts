@@ -136,6 +136,8 @@ const admin: TranslationStrings = {
   'admin.weatherKeyHint': '날씨 데이터용. openweathermap.org에서 무료 발급',
   'admin.unsplashKey': 'Unsplash API 키',
   'admin.unsplashKeyHint': '이미지 검색용. unsplash.com/developers에서 무료 발급',
+  'admin.amapKey': 'AMap API Key',
+  'admin.amapKeyHint': '중국 본토 장소 검색용. console.amap.com에서 무료 키 발급',
   'admin.validateKey': '테스트',
   'admin.keyValid': '연결됨',
   'admin.keyInvalid': '유효하지 않음',

@@ -697,9 +697,11 @@ export async function searchPlaces(
   // China-focused queries go to AMap when a key is configured (Nominatim has no
   // usable mainland POI data and Google is unreachable from inside China).
   // Empty results and errors fall through to the regular providers.
-  if (amapKeyConfigured() && isChinaContext(query, locationBias?.lat, locationBias?.lng)) {
+  // isChinaContext first: it's a pure check, so non-China searches never pay
+  // the key-lookup DB queries inside amapKeyConfigured.
+  if (isChinaContext(query, locationBias?.lat, locationBias?.lng) && amapKeyConfigured(userId)) {
     try {
-      const result = await searchAmap(query, locationBias);
+      const result = await searchAmap(query, locationBias, userId);
       if (result.places.length > 0) return result;
     } catch (err) {
       console.error('AMap search failed, falling back:', err);
@@ -777,9 +779,9 @@ export async function autocompletePlaces(
         lng: (locationBias.low.lng + locationBias.high.lng) / 2,
       }
     : undefined;
-  if (amapKeyConfigured() && isChinaContext(input, biasCenter?.lat, biasCenter?.lng)) {
+  if (isChinaContext(input, biasCenter?.lat, biasCenter?.lng) && amapKeyConfigured(userId)) {
     try {
-      const result = await autocompleteAmap(input, biasCenter);
+      const result = await autocompleteAmap(input, biasCenter, userId);
       if (result.suggestions.length > 0) return result;
     } catch (err) {
       console.error('AMap autocomplete failed, falling back:', err);
@@ -871,7 +873,7 @@ export async function getPlaceDetails(
   // AMap details: placeId is "amap:B000A8UIN8" — must be checked before the
   // generic ':' OSM branch below.
   if (placeId.startsWith(AMAP_ID_PREFIX)) {
-    return amapPlaceDetails(placeId);
+    return amapPlaceDetails(placeId, userId);
   }
 
   // OSM details: placeId is "node:123456" or "way:123456" etc.
@@ -973,7 +975,7 @@ export async function getPlaceDetailsExpanded(
 ): Promise<{ place: Record<string, unknown> }> {
   // AMap has no expanded tier (reviews/summary) — serve the plain details.
   if (placeId.startsWith(AMAP_ID_PREFIX)) {
-    return amapPlaceDetails(placeId);
+    return amapPlaceDetails(placeId, userId);
   }
 
   const langKey = toApiLang(lang, 'de');
@@ -1196,7 +1198,7 @@ export async function reverseGeocode(
   // key is configured; any miss falls through to Nominatim.
   const latNum = parseFloat(lat);
   const lngNum = parseFloat(lng);
-  if (amapKeyConfigured() && inChinaBbox(latNum, lngNum)) {
+  if (inChinaBbox(latNum, lngNum) && amapKeyConfigured()) {
     const amapResult = await reverseAmap(latNum, lngNum).catch(() => null);
     if (amapResult) return amapResult;
   }

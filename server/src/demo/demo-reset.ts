@@ -15,11 +15,11 @@ function resetDemoUser(): void {
 
   // Save admin's current credentials and API keys (these should survive the reset)
   const adminEmail = process.env.DEMO_ADMIN_EMAIL || 'admin@nomad.app';
-  interface AdminData { password_hash: string; maps_api_key: string | null; openweather_api_key: string | null; unsplash_api_key: string | null; avatar: string | null; }
+  interface AdminData { password_hash: string; maps_api_key: string | null; openweather_api_key: string | null; unsplash_api_key: string | null; amap_api_key: string | null; avatar: string | null; }
   let adminData: AdminData | undefined = undefined;
   try {
     adminData = db.prepare(
-      'SELECT password_hash, maps_api_key, openweather_api_key, unsplash_api_key, avatar FROM users WHERE email = ?'
+      'SELECT password_hash, maps_api_key, openweather_api_key, unsplash_api_key, amap_api_key, avatar FROM users WHERE email = ?'
     ).get(adminEmail) as AdminData | undefined;
   } catch (e: unknown) {
     console.error('[Demo Reset] Failed to read admin data:', e instanceof Error ? e.message : e);
@@ -51,12 +51,13 @@ function resetDemoUser(): void {
     try {
       const { db: freshDb } = require('../db/database');
       freshDb.prepare(
-        'UPDATE users SET password_hash = ?, maps_api_key = ?, openweather_api_key = ?, unsplash_api_key = ?, avatar = ? WHERE email = ?'
+        'UPDATE users SET password_hash = ?, maps_api_key = ?, openweather_api_key = ?, unsplash_api_key = ?, amap_api_key = ?, avatar = ? WHERE email = ?'
       ).run(
         adminData.password_hash,
         adminData.maps_api_key,
         adminData.openweather_api_key,
         adminData.unsplash_api_key,
+        adminData.amap_api_key,
         adminData.avatar,
         adminEmail
       );

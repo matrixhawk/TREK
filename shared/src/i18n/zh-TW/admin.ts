@@ -135,6 +135,8 @@ const admin: TranslationStrings = {
   'admin.weatherKeyHint': '用於天氣資料。在 openweathermap.org 免費獲取',
   'admin.unsplashKey': 'Unsplash API 金鑰',
   'admin.unsplashKeyHint': '用於圖片搜尋。在 unsplash.com/developers 免費獲取',
+  'admin.amapKey': '高德地圖 API Key',
+  'admin.amapKeyHint': '用於中國大陸地點搜尋。在 console.amap.com 免費申請 Web 服務 key',
   'admin.validateKey': '測試',
   'admin.keyValid': '已連線',
   'admin.keyInvalid': '無效',

@@ -97,6 +97,8 @@ const admin: TranslationStrings = {
   'admin.weatherKeyHint': 'Időjárás adatokhoz. Ingyenes: openweathermap.org',
   'admin.unsplashKey': 'Unsplash API-kulcs',
   'admin.unsplashKeyHint': 'Képkereséshez. Ingyenes: unsplash.com/developers',
+  'admin.amapKey': 'AMap API Key',
+  'admin.amapKeyHint': 'Helykeresés a szárazföldi Kínában. Ingyenes kulcs: console.amap.com',
   'admin.validateKey': 'Teszt',
   'admin.keyValid': 'Csatlakozva',
   'admin.keyInvalid': 'Érvénytelen',

@@ -9,6 +9,7 @@ export interface User {
   maps_api_key?: string | null;
   unsplash_api_key?: string | null;
   openweather_api_key?: string | null;
+  amap_api_key?: string | null;
   avatar?: string | null;
   oidc_sub?: string | null;
   oidc_issuer?: string | null;

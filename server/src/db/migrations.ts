@@ -3701,6 +3701,15 @@ function runMigrations(db: Database.Database): void {
       `);
       db.exec('CREATE INDEX IF NOT EXISTS idx_hidden_regions_user ON hidden_regions (user_id);');
     },
+    () => {
+      // AMap (高德) Web Service key — same encrypted per-user storage as the
+      // other API key columns; admin's key is the instance fallback.
+      try {
+        db.exec('ALTER TABLE users ADD COLUMN amap_api_key TEXT');
+      } catch (err: any) {
+        if (!err.message?.includes('duplicate column name')) throw err;
+      }
+    },
   ];
 
   if (currentVersion < migrations.length) {

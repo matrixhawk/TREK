@@ -140,6 +140,8 @@ const admin: TranslationStrings = {
   'admin.weatherKeyHint': 'För väderdata. Gratis på openweathermap.org',
   'admin.unsplashKey': 'Unsplash API-nyckel',
   'admin.unsplashKeyHint': 'För bildsökning. Gratis på unsplash.com/developers',
+  'admin.amapKey': 'AMap API Key',
+  'admin.amapKeyHint': 'Platssökning i Fastlandskina. Gratis nyckel på console.amap.com',
   'admin.validateKey': 'Test',
   'admin.keyValid': 'Ansluten',
   'admin.keyInvalid': 'Felaktig',

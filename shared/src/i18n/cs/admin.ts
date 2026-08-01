@@ -96,6 +96,8 @@ const admin: TranslationStrings = {
   'admin.weatherKeyHint': 'Pro data o počasí. Zdarma na openweathermap.org',
   'admin.unsplashKey': 'Klíč API Unsplash',
   'admin.unsplashKeyHint': 'Pro vyhledávání obrázků. Zdarma na unsplash.com/developers',
+  'admin.amapKey': 'AMap API Key',
+  'admin.amapKeyHint': 'Vyhledávání míst v pevninské Číně. Bezplatný klíč na console.amap.com',
   'admin.validateKey': 'Testovat',
   'admin.keyValid': 'Připojeno',
   'admin.keyInvalid': 'Neplatný',

@@ -96,6 +96,8 @@ const admin: TranslationStrings = {
   'admin.weatherKeyHint': '用于天气数据。在 openweathermap.org 免费获取',
   'admin.unsplashKey': 'Unsplash API 密钥',
   'admin.unsplashKeyHint': '用于图片搜索。在 unsplash.com/developers 免费获取',
+  'admin.amapKey': '高德地图 API Key',
+  'admin.amapKeyHint': '用于中国大陆地点搜索。在 console.amap.com 免费申请 Web 服务 key',
   'admin.validateKey': '测试',
   'admin.keyValid': '已连接',
   'admin.keyInvalid': '无效',

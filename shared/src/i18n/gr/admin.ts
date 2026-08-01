@@ -143,6 +143,8 @@ const admin: TranslationStrings = {
   'admin.weatherKeyHint': 'Για δεδομένα καιρού. Δωρεάν στο openweathermap.org',
   'admin.unsplashKey': 'Κλειδί API Unsplash',
   'admin.unsplashKeyHint': 'Για αναζήτηση εικόνων. Δωρεάν στο unsplash.com/developers',
+  'admin.amapKey': 'AMap API Key',
+  'admin.amapKeyHint': 'Αναζήτηση τοποθεσιών στην ηπειρωτική Κίνα. Δωρεάν κλειδί στο console.amap.com',
   'admin.validateKey': 'Δοκιμή',
   'admin.keyValid': 'Συνδέθηκε',
   'admin.keyInvalid': 'Μη έγκυρο',

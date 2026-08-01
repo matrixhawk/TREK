@@ -131,6 +131,8 @@ const admin: TranslationStrings = {
   'admin.weatherKeyHint': '天気データ用。openweathermap.org で無料',
   'admin.unsplashKey': 'Unsplash APIキー',
   'admin.unsplashKeyHint': '画像検索用。unsplash.com/developers で無料',
+  'admin.amapKey': 'AMap API Key',
+  'admin.amapKeyHint': '中国本土での場所検索に使用。console.amap.com で無料の Web サービスキーを取得',
   'admin.validateKey': 'テスト',
   'admin.keyValid': '接続済み',
   'admin.keyInvalid': '無効',
