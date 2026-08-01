@@ -1,5 +1,15 @@
 import { db } from '../db/database';
 import { safeFetchFollow, SsrfBlockedError } from '../utils/ssrfGuard';
+import {
+  AMAP_ID_PREFIX,
+  amapKeyConfigured,
+  amapPlaceDetails,
+  autocompleteAmap,
+  inChinaBbox,
+  isChinaContext,
+  reverseAmap,
+  searchAmap,
+} from './amapService';
 import { decrypt_api_key } from './apiKeyCrypto';
 import { getAppUrl } from './notifications';
 // ── Photo cache (disk-backed) ────────────────────────────────────────────────
@@ -684,6 +694,18 @@ export async function searchPlaces(
   lang?: string,
   locationBias?: { lat: number; lng: number; radius?: number },
 ): Promise<{ places: Record<string, unknown>[]; source: string }> {
+  // China-focused queries go to AMap when a key is configured (Nominatim has no
+  // usable mainland POI data and Google is unreachable from inside China).
+  // Empty results and errors fall through to the regular providers.
+  if (amapKeyConfigured() && isChinaContext(query, locationBias?.lat, locationBias?.lng)) {
+    try {
+      const result = await searchAmap(query, locationBias);
+      if (result.places.length > 0) return result;
+    } catch (err) {
+      console.error('AMap search failed, falling back:', err);
+    }
+  }
+
   const apiKey = getMapsKey(userId);
 
   if (!apiKey) {
@@ -747,6 +769,23 @@ export async function autocompletePlaces(
   lang?: string,
   locationBias?: { low: { lat: number; lng: number }; high: { lat: number; lng: number } },
 ): Promise<{ suggestions: { placeId: string; mainText: string; secondaryText: string }[]; source: string }> {
+  // Same AMap-first routing as searchPlaces; the rectangle bias is reduced to
+  // its centre (AMap inputtips takes a point, not a rect).
+  const biasCenter = locationBias
+    ? {
+        lat: (locationBias.low.lat + locationBias.high.lat) / 2,
+        lng: (locationBias.low.lng + locationBias.high.lng) / 2,
+      }
+    : undefined;
+  if (amapKeyConfigured() && isChinaContext(input, biasCenter?.lat, biasCenter?.lng)) {
+    try {
+      const result = await autocompleteAmap(input, biasCenter);
+      if (result.suggestions.length > 0) return result;
+    } catch (err) {
+      console.error('AMap autocomplete failed, falling back:', err);
+    }
+  }
+
   const apiKey = getMapsKey(userId);
 
   if (!apiKey) {
@@ -829,6 +868,12 @@ export async function getPlaceDetails(
   placeId: string,
   lang?: string,
 ): Promise<{ place: Record<string, unknown> }> {
+  // AMap details: placeId is "amap:B000A8UIN8" — must be checked before the
+  // generic ':' OSM branch below.
+  if (placeId.startsWith(AMAP_ID_PREFIX)) {
+    return amapPlaceDetails(placeId);
+  }
+
   // OSM details: placeId is "node:123456" or "way:123456" etc.
   if (placeId.includes(':')) {
     const [osmType, osmId] = placeId.split(':');
@@ -926,6 +971,11 @@ export async function getPlaceDetailsExpanded(
   lang?: string,
   refresh = false,
 ): Promise<{ place: Record<string, unknown> }> {
+  // AMap has no expanded tier (reviews/summary) — serve the plain details.
+  if (placeId.startsWith(AMAP_ID_PREFIX)) {
+    return amapPlaceDetails(placeId);
+  }
+
   const langKey = toApiLang(lang, 'de');
   const apiKey = getMapsKey(userId);
   if (!apiKey) throw Object.assign(new Error('Google Maps API key not configured'), { status: 400 });
@@ -1053,8 +1103,9 @@ export async function getPlacePhoto(
       // error) on any miss — no key, URL-shaped id, request rejected, no photos, or
       // a failed media download — so the caller can fall back to Wikimedia.
       const fetchGooglePhoto = async (): Promise<{ filePath: string; attribution: string | null } | null> => {
-        // URL-shaped placeIds aren't Google IDs — legacy DBs may store raw photo URLs in image_url
-        if (!apiKey || /^https?:\/\//i.test(placeId)) return null;
+        // URL-shaped placeIds aren't Google IDs — legacy DBs may store raw photo URLs
+        // in image_url — and neither are AMap ids; both would just 404 at Google.
+        if (!apiKey || /^https?:\/\//i.test(placeId) || placeId.startsWith(AMAP_ID_PREFIX)) return null;
 
         // Fetch details to get the photo name
         const detailsRes = await googleFetch(
@@ -1141,6 +1192,15 @@ export async function reverseGeocode(
   lng: string,
   lang?: string,
 ): Promise<{ name: string | null; address: string | null }> {
+  // In-China coordinates get a proper Chinese address from AMap regeo when the
+  // key is configured; any miss falls through to Nominatim.
+  const latNum = parseFloat(lat);
+  const lngNum = parseFloat(lng);
+  if (amapKeyConfigured() && inChinaBbox(latNum, lngNum)) {
+    const amapResult = await reverseAmap(latNum, lngNum).catch(() => null);
+    if (amapResult) return amapResult;
+  }
+
   const params = new URLSearchParams({
     lat,
     lon: lng,

@@ -35,6 +35,9 @@ When Leaflet is selected, pick a preset or enter a custom tile URL.
 | CartoDB Light | `https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png` |
 | CartoDB Dark | `https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png` |
 | Stadia Smooth | `https://tiles.stadiamaps.com/tiles/alidade_smooth/{z}/{x}/{y}{r}.png` |
+| 高德地图 (AMap) | `https://webrd01.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=8&x={x}&y={y}&z={z}` |
+
+> **GCJ-02 alignment:** AMap (and Tencent) tiles use the GCJ-02 datum, offset ~100–600 m from WGS-84 inside mainland China. TREK detects these hosts and shifts each tile by the local offset automatically, so markers and routes line up — no configuration needed.
 
 You can also type any XYZ tile URL directly into the text field.
 

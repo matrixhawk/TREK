@@ -250,6 +250,18 @@ To get a key: create a free account at [unsplash.com/developers](https://unsplas
 
 ---
 
+## Place Search — China (AMap / 高德)
+
+Nominatim has effectively no usable POI data for mainland China and Google is unreachable from servers inside China. When an AMap key is configured, Chinese-looking queries (CJK text, or a search biased to a location inside China) are answered by the AMap Web Service API — search, autocomplete, place details and reverse geocoding. Everything else, and any AMap failure, falls through to the regular Google/Nominatim path.
+
+| Variable       | Description                                                                                                                                                    | Default  |
+|----------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------|----------|
+| `AMAP_API_KEY` | AMap **Web 服务** key from [console.amap.com](https://console.amap.com/). All calls are server-side; the key never reaches the browser. Unset disables AMap entirely. | disabled |
+
+AMap returns GCJ-02 coordinates; TREK converts them to WGS-84 on the way in, so stored places, GPX exports and every map renderer keep working unchanged. Pair this with the **高德地图 (AMap)** tile preset in Settings → Map for a fully China-ready instance.
+
+---
+
 ## Storage & Paths
 
 | Variable                 | Description                                                                                                                                                                                                                                            | Default                 |
