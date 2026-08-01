@@ -19,6 +19,9 @@ import '@fontsource/geist-sans/600.css'
 // and precached with the app shell. Must stay above index.css, which overrides
 // several .leaflet-* styles.
 import 'leaflet/dist/leaflet.css'
+// Align GCJ-02 tiles (AMap/高德, Tencent) with WGS-84 overlays. Side-effect
+// patch on L.TileLayer — must load before any map component creates a layer.
+import './utils/gcj02TileFix'
 import './index.css'
 // Native HTML5 drag-and-drop never fires on touch input, so the planner's place /
 // day reordering was dead on Android and iOS. The `drag-drop-touch` polyfill synthesises
